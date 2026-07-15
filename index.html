@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Executive Dashboard – Threat Emulation Integration</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #1e1e2f;
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .dashboard {
+      width: 1300px;
+      background: #1e1e2f;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .dashboard-header {
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #2c3a4a;
+      background: #252536;
+    }
+
+    .dashboard-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #f0f0f5;
+      letter-spacing: 0.3px;
+    }
+
+    .time-range {
+      font-size: 0.85rem;
+      color: #aab0c5;
+      background: #2b2b3c;
+      padding: 4px 12px;
+      border-radius: 4px;
+    }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 320px 280px;
+      gap: 16px;
+      padding: 20px;
+    }
+
+    .panel {
+      background: #2b2b3c;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 12px 18px;
+      border-bottom: 1px solid #3a3a4e;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #e0e0f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .panel-body {
+      flex: 1;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Gauge Panel */
+    .gauge-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gauge-label {
+      font-size: 0.9rem;
+      color: #aab0c5;
+      margin-top: 8px;
+    }
+
+    /* Bar chart panel */
+    .bar-chart {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bar-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bar-label {
+      width: 170px;
+      text-align: right;
+      font-size: 0.8rem;
+      color: #c0c8d8;
+      white-space: nowrap;
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 18px;
+      background: #1a1a2e;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      padding-left: 6px;
+      font-size: 0.7rem;
+      color: white;
+      font-weight: bold;
+    }
+
+    .bar-count {
+      width: 40px;
+      text-align: left;
+      font-size: 0.8rem;
+      color: #aab0c5;
+    }
+
+    /* Time series chart */
+    .ts-chart {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Table panel */
+    .coverage-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      color: #d0d0e0;
+    }
+
+    .coverage-table th {
+      text-align: left;
+      padding: 8px 12px;
+      background: #1e1e2f;
+      color: #aab0c5;
+      font-weight: 500;
+      border-bottom: 1px solid #3a3a4e;
+    }
+
+    .coverage-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #2a2a3b;
+    }
+
+    .stoplight {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    .stoplight.green  { background: #2ecc71; }
+    .stoplight.yellow { background: #f1c40f; }
+    .stoplight.red    { background: #e74c3c; }
+  </style>
+</head>
+<body>
+<div class="dashboard">
+  <div class="dashboard-header">
+    <span class="dashboard-title">🛡️ Executive Cybersecurity Dashboard</span>
+    <span class="time-range">Last 24 hours (Live)</span>
+  </div>
+
+  <div class="panel-grid">
+    <!-- Panel 1: Threat Severity Over Time (time series) -->
+    <div class="panel" style="grid-column: span 2;">
+      <div class="panel-header">
+        <span>📈 Threat Severity Over Time</span>
+        <span style="font-size:0.75rem; color:#8ab4f8;">Emulation active window</span>
+      </div>
+      <div class="panel-body">
+        <svg class="ts-chart" viewBox="0 0 900 250" preserveAspectRatio="xMidYMid meet">
+          <!-- Grid lines -->
+          <line x1="60" y1="30" x2="60" y2="210" stroke="#2c3a4a" stroke-width="0.5" />
+          <line x1="60" y1="210" x2="860" y2="210" stroke="#2c3a4a" stroke-width="0.5" />
+          <text x="50" y="50" fill="#8890a0" font-size="9" text-anchor="end">40</text>
+          <text x="50" y="95" fill="#8890a0" font-size="9" text-anchor="end">30</text>
+          <text x="50" y="140" fill="#8890a0" font-size="9" text-anchor="end">20</text>
+          <text x="50" y="185" fill="#8890a0" font-size="9" text-anchor="end">10</text>
+          <text x="50" y="215" fill="#8890a0" font-size="9" text-anchor="end">0</text>
+          <!-- Time labels -->
+          <text x="100" y="230" fill="#8890a0" font-size="8" text-anchor="middle">00:00</text>
+          <text x="260" y="230" fill="#8890a0" font-size="8" text-anchor="middle">06:00</text>
+          <text x="420" y="230" fill="#8890a0" font-size="8" text-anchor="middle">12:00</text>
+          <text x="580" y="230" fill="#8890a0" font-size="8" text-anchor="middle">18:00</text>
+          <text x="740" y="230" fill="#8890a0" font-size="8" text-anchor="middle">24:00</text>
+          <!-- Emulation period highlight -->
+          <rect x="340" y="30" width="200" height="180" fill="#3b2e44" opacity="0.4" />
+          <text x="440" y="45" fill="#c084d4" font-size="9" text-anchor="middle">Emulation Spike</text>
+          <!-- Data lines -->
+          <!-- Critical (red) -->
+          <polyline points="60,210 100,210 180,200 260,210 340,210 420,150 500,60 540,60 580,150 660,210 740,210 820,210 860,210" fill="none" stroke="#e74c3c" stroke-width="2" />
+          <circle cx="500" cy="60" r="3" fill="#e74c3c" />
+          <!-- High (orange) -->
+          <polyline points="60,210 100,205 180,190 260,200 340,200 420,130 500,80 540,80 580,140 660,200 740,210 820,210 860,210" fill="none" stroke="#f39c12" stroke-width="2" />
+          <!-- Medium (yellow) -->
+          <polyline points="60,200 100,195 180,185 260,190 340,190 420,140 500,110 540,110 580,160 660,190 740,200 820,200 860,200" fill="none" stroke="#f1c40f" stroke-width="2" />
+          <!-- Low (green) -->
+          <polyline points="60,180 100,175 180,165 260,170 340,170 420,150 500,140 540,140 580,155 660,165 740,170 820,175 860,180" fill="none" stroke="#2ecc71" stroke-width="2" />
+          <!-- Legend -->
+          <rect x="760" y="40" width="120" height="80" fill="#2a2e3e" stroke="#3a3a4e" rx="4" />
+          <circle cx="775" cy="55" r="4" fill="#e74c3c" />
+          <text x="785" y="59" fill="#8890a0" font-size="8">Critical</text>
+          <circle cx="775" cy="70" r="4" fill="#f39c12" />
+          <text x="785" y="74" fill="#8890a0" font-size="8">High</text>
+          <circle cx="775" cy="85" r="4" fill="#f1c40f" />
+          <text x="785" y="89" fill="#8890a0" font-size="8">Medium</text>
+          <circle cx="775" cy="100" r="4" fill="#2ecc71" />
+          <text x="785" y="104" fill="#8890a0" font-size="8">Low</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Panel 2: Security Posture Score (gauge) -->
+    <div class="panel">
+      <div class="panel-header">
+        <span>🛡️ Security Posture Score</span>
+        <span style="font-size:0.75rem; color:#8ab4f8;">87 / 100</span>
+      </div>
+      <div class="panel-body">
+        <div class="gauge-container">
+          <svg width="180" height="140" viewBox="0 0 180 140">
+            <!-- Background arc -->
+            <path d="M 20 120 A 80 80 0 0 1 160 120" fill="none" stroke="#2c3a4a" stroke-width="14" />
+            <!-- Colored arc (0-87%) -->
+            <path d="M 20 120 A 80 80 0 0 1 160 120" fill="none" stroke="url(#gaugeGradient)" stroke-width="14" stroke-dasharray="251.2" stroke-dashoffset="32.66" />
+            <!-- Needle -->
+            <line x1="90" y1="120" x2="65" y2="55" stroke="#ffffff" stroke-width="2" stroke-linecap="round" transform="rotate(-55 90 120)" />
+            <circle cx="90" cy="120" r="5" fill="#ffffff" />
+            <!-- Score text -->
+            <text x="90" y="105" text-anchor="middle" fill="#ffffff" font-size="24" font-weight="bold">87</text>
+            <text x="90" y="80" text-anchor="middle" fill="#aab0c5" font-size="11">Posture Score</text>
+            <!-- Gradient definition -->
+            <defs>
+              <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#2ecc71" />
+                <stop offset="50%" stop-color="#f1c40f" />
+                <stop offset="100%" stop-color="#e74c3c" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="gauge-label">Based on blocked vs. detected emulated threats</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 3: Top ATT&CK Techniques (bar chart) -->
+    <div class="panel">
+      <div class="panel-header">
+        <span>🔝 Top ATT&CK Techniques (24h)</span>
+        <span style="font-size:0.75rem; color:#aab0c5;">Execution · Discovery</span>
+      </div>
+      <div class="panel-body">
+        <div class="bar-chart">
+          <div class="bar-item">
+            <span class="bar-label">T1059.001 PowerShell</span>
+            <div class="bar-track"><div class="bar-fill" style="width:96%; background:#e74c3c;">24</div></div>
+            <span class="bar-count">24</span>
+          </div>
+          <div class="bar-item">
+            <span class="bar-label">T1082 System Info Discovery</span>
+            <div class="bar-track"><div class="bar-fill" style="width:72%; background:#f39c12;">18</div></div>
+            <span class="bar-count">18</span>
+          </div>
+          <div class="bar-item">
+            <span class="bar-label">T1003.001 LSASS Dump</span>
+            <div class="bar-track"><div class="bar-fill" style="width:60%; background:#f1c40f;">15</div></div>
+            <span class="bar-count">15</span>
+          </div>
+          <div class="bar-item">
+            <span class="bar-label">T1071.001 C2 (HTTP)</span>
+            <div class="bar-track"><div class="bar-fill" style="width:48%; background:#3498db;">12</div></div>
+            <span class="bar-count">12</span>
+          </div>
+          <div class="bar-item">
+            <span class="bar-label">T1055.001 Process Injection</span>
+            <div class="bar-track"><div class="bar-fill" style="width:36%; background:#9b59b6;">9</div></div>
+            <span class="bar-count">9</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 4: Control Coverage Map (table) -->
+    <div class="panel" style="grid-row: span 1;">
+      <div class="panel-header">
+        <span>📋 Control Coverage Map</span>
+        <span style="font-size:0.75rem; color:#aab0c5;">Stoplight Status</span>
+      </div>
+      <div class="panel-body" style="align-items: flex-start; padding: 8px 12px;">
+        <table class="coverage-table">
+          <tr><th>Technique</th><th>Capability</th><th>Status</th></tr>
+          <tr>
+            <td>T1059.001 PowerShell</td>
+            <td>EDR Blocked</td>
+            <td><span class="stoplight green"></span> Covered</td>
+          </tr>
+          <tr>
+            <td>T1082 System Info Discovery</td>
+            <td>Log Only</td>
+            <td><span class="stoplight yellow"></span> Partial</td>
+          </tr>
+          <tr>
+            <td>T1003.001 LSASS Dump</td>
+            <td>EDR Blocked</td>
+            <td><span class="stoplight green"></span> Covered</td>
+          </tr>
+          <tr>
+            <td>T1071.001 C2 (HTTP)</td>
+            <td>Firewall Rule</td>
+            <td><span class="stoplight green"></span> Covered</td>
+          </tr>
+          <tr>
+            <td>T1055.001 Process Injection</td>
+            <td>Log Only</td>
+            <td><span class="stoplight yellow"></span> Partial</td>
+          </tr>
+          <tr>
+            <td>T1547.001 Registry Run Keys</td>
+            <td>Not Configured</td>
+            <td><span class="stoplight red"></span> Gap</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
